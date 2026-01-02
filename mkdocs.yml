@@ -31,6 +31,8 @@ nav:
   - Getting Started: index.md
   - Quick Start: quickstart.md
   - Architecture & Supported platform: architecture.md
+  - Core Concepts:
+    - ArrayBuffer: arraybuffer.md
 
 markdown_extensions:
   - pymdownx.highlight:
