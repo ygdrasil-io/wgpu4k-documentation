@@ -1,0 +1,9 @@
+[submodule "wgpu4k"]
+	path = wgpu4k
+	url = https://github.com/wgpu4k/wgpu4k.git
+[submodule "webgpu-ktypes"]
+	path = webgpu-ktypes
+	url = https://github.com/wgpu4k/webgpu-ktypes.git
+[submodule "wgpu4k-native"]
+	path = wgpu4k-native
+	url = https://github.com/wgpu4k/wgpu4k-native.git
