@@ -6,22 +6,12 @@
 
 ## Platform-Specific Implementations
 
-### Web Platform (JavaScript/WebAssembly)
+`ArrayBuffer` is implemented using platform-specific mechanisms:
 
-On web platforms, `ArrayBuffer` is mapped directly to the JavaScript `ArrayBuffer` type:
-
-```kotlin
-// Web implementation
-val arrayBuffer: ArrayBuffer = ArrayBuffer.of(byteArrayOf(1, 2, 3, 4))
-```
-
-### Native Platforms
-
-On native platforms (JVM, Android, iOS, Linux, Windows, macOS), `ArrayBuffer` is implemented using platform-specific mechanisms:
-
-- **JVM/Android**: Uses `java.nio.ByteBuffer`
+- **Web**: Uses `js.buffer.ArrayBuffer`
+- **JVM**: Uses `java.lang.foreign.MemorySegment`
+- **Android**: Uses `java.nio.ByteBuffer`
 - **Native (Kotlin/Native)**: Uses raw pointers via C interop
-- **iOS/macOS**: Uses Core Foundation buffers
 
 ## Core Functionality
 
@@ -38,6 +28,9 @@ val buffer = ArrayBuffer.of(floatArray)
 
 // Allocate empty buffer
 val buffer = ArrayBuffer.allocate(1024) // 1KB buffer
+
+// from existing platform implementation
+val buffer = ArrayBuffer.wrap(platformBuffer)
 ```
 
 ### Reading Data
@@ -81,11 +74,11 @@ buffer.setFloats(offset, floatArray)
 val gpuBuffer: GPUBuffer = device.createBuffer(
     GPUBufferDescriptor(
         size = 1024,
-        usage = GPUBufferUsage.MAP_READ or GPUBufferUsage.COPY_DST
+        usage = GPUBufferUsage.MapRead or GPUBufferUsage.CopyDst
     )
 )
 
-gpuBuffer.mapAsync(GPUMapMode.READ).onSuccess {
+gpuBuffer.mapAsync(GPUMapMode.Read).onSuccess {
     val arrayBuffer: ArrayBuffer = gpuBuffer.getMappedRange()
     // Work with the data
     val data = arrayBuffer.toByteArray()
@@ -124,6 +117,8 @@ queue.writeTexture(
 - `ArrayBuffer` instances should be reused when possible to minimize memory allocations
 - Large buffers should be allocated once and reused
 - Be mindful of buffer lifetimes to avoid memory leaks
+- Use `ArrayBuffer.wrap` to avoid unnecessary copies
+- `ArrayBuffer.allocate` is managed by the platform, providing easy memory allocation and deallocation using garbage collection
 
 ### Data Transfer
 
@@ -148,7 +143,8 @@ val value: Int = buffer.getInt(4) // Type-safe access
 While the API remains consistent, each platform implementation may use optimized data structures:
 
 - **Web**: Uses JavaScript ArrayBuffer directly
-- **JVM**: Uses DirectByteBuffer for better performance
+- **JVM**: Uses MemorySegment for better performance
+- **Android**: Uses DirectByteBuffer for compatibility
 - **Native**: Uses platform-native memory management
 
 ## Best Practices
@@ -165,19 +161,6 @@ fun getBuffer(size: ULong): ArrayBuffer {
 
 fun releaseBuffer(buffer: ArrayBuffer) {
     bufferPool.add(buffer)
-}
-```
-
-### Error Handling
-
-```kotlin
-try {
-    val buffer = ArrayBuffer.of(data)
-    // Use buffer
-} catch (e: IllegalArgumentException) {
-    // Handle invalid data
-} catch (e: OutOfMemoryError) {
-    // Handle memory allocation failure
 }
 ```
 
@@ -226,11 +209,5 @@ private fun arrayBufferToByteArray(arrayBuffer: ArrayBuffer): ByteArray {
 
 For complete API reference, see:
 
-- [`ArrayBuffer` interface](https://wgpu4k.github.io/wgpu4k-native/api/wgpu4k-native/io.ygdrasil.webgpu/-array-buffer/index.html)
+- [`ArrayBuffer` interface (not yet available)](https://wgpu4k.github.io/wgpu4k-native/api/wgpu4k-native/io.ygdrasil.webgpu/-array-buffer/index.html)
 - [WebGPU Specification on Buffer Mapping](https://www.w3.org/TR/webgpu/#buffer-mapping)
-
-## See Also
-
-- [Buffer Management Guide](buffer-management.md)
-- [Data Transfer Optimization](performance.md)
-- [Cross-Platform Development](cross-platform.md)
